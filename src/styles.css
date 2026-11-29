@@ -267,3 +267,15 @@ input.code { text-transform: uppercase; font-size: 20px }
 .made { background: var(--accent-soft); border-radius: var(--r-control); padding: 12px; margin: 8px 0; display: grid; gap: 8px }
 .token { display: block; background: var(--surface); padding: 8px; border-radius: 6px; user-select: all }
 .agent { border-top: 1px solid var(--control); padding-top: 4px } .agent details { padding-bottom: 10px; font-size: 14px } .agent ul { margin: 6px 0 0; padding-left: 18px; display: grid; gap: 4px }
+/* Notched phones: keep content out from under the notch and the home bar (needs viewport-fit=cover). */
+body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right) }
+@media (max-width: 760px) {
+  .side { padding-top: calc(10px + env(safe-area-inset-top)) }
+  .nav-links { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right) } .nav { white-space: nowrap }
+}
+/* Small phones: nine tabs don't fit, so the bar scrolls sideways instead of squashing the labels. */
+@media (max-width: 420px) {
+  .nav-links { overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain } .nav-links::-webkit-scrollbar { display: none }
+  .nav { flex: 0 0 58px }
+  .chart-bar .tabs button { padding: 6px 8px 8px } .chart-bar .tabs i { left: 6px; right: 6px }
+}

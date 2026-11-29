@@ -327,6 +327,7 @@ function Shell({ user }: { user: User }) {
   const stockSym = hash.startsWith('#/stock/') ? decodeURIComponent(hash.slice(8)) : ''
   const route = stockSym ? 'stock' : nav.some(([id]) => id === hash.slice(2)) ? hash.slice(2) : 'home'
   useEffect(() => { loadStock().catch(() => {}) }, [])
+  useEffect(() => { document.querySelector('.nav.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }) }, [route]) // small phones scroll the tab bar
   const m = p ? exchange(p.exchange) : null
   if (m) setCurrency(m.currency, m.locale)
 
