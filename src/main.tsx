@@ -13,6 +13,7 @@ import { Games, StartFields } from './Games'
 import { Markets } from './Browse'
 import { Landing, Tour } from './Intro'
 import { Analytics, History, Icon, SettingsPage, Watchlist } from './More'
+import { Connect } from './Agents'
 import { Bully, Empty, Modal, Num, Tabs, Term, Tick, Toaster, money, setCurrency, signedMoney, spring, tone, useToast } from './ui'
 import './styles.css'
 
@@ -357,7 +358,7 @@ function Shell({ user }: { user: User }) {
             {route === 'watchlist' && <Watchlist uid={user.uid} p={p} />}
             {route === 'analytics' && <Analytics p={p} />}
             {route === 'history' && <History p={p} />}
-            {route === 'settings' && <SettingsPage user={user} p={p} />}
+            {route === 'settings' && <SettingsPage user={user} p={p} list={list ?? []} />}
             {route === 'games' && <Games user={user} p={p} list={list} pick={pick} />}
             <Suspense fallback={<div className="boot"><Bully size={72} /></div>}>
               {route === 'badges' && <Achievements name={user.displayName || 'A LittleBulls trader'} earned={earned} progress={progress(known!)} />}
@@ -385,6 +386,7 @@ function App() {
   useEffect(() => { document.getElementById('about')!.hidden = true }, []) // index.html's text is for search engines; the landing page says it all
   if (user === undefined) return <div className="boot full"><Bully size={72} /></div>
   if (tester) return <Shell key={TESTER} user={{ uid: TESTER, displayName: 'Tester', email: null, providerData: [] } as unknown as User} />
+  if (hash.startsWith('#/connect')) return user ? <Connect user={user} /> : <Login start="in" />
   if (user) return <Shell key={user.uid} user={user} />
   return hash === '#/login' || hash === '#/signin' ? <Login key={hash} start={hash === '#/login' ? 'up' : 'in'} /> : <Landing />
 }

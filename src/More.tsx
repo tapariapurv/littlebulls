@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useState, type FormEvent } from 'react'
 import { sendPasswordResetEmail, updateProfile, type User } from 'firebase/auth'
-import { askToNotify, auth, deletePortfolio, logOut, mutate, nameOf, preload, remember, removePlayer, setSetting, useQuotes, useSearch, useSettings } from './data'
+import { Agents } from './Agents'
+import { TESTER, askToNotify, auth, deletePortfolio, logOut, mutate, nameOf, preload, remember, removePlayer, setSetting, useQuotes, useSearch, useSettings } from './data'
 import { FEE, analytics, balanceHistory, resetPortfolio, uid as newId, type Portfolio } from './engine'
 import { exchange, short, units } from './markets'
 import { Empty, Tabs, Term, Tick, money, signedMoney, tone, useToast } from './ui'
@@ -151,11 +152,11 @@ export function History({ p }: { p: Portfolio }) {
 let installer: (Event & { prompt: () => void }) | null = null
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e as typeof installer })
 
-const Toggle = ({ on, set, label, hint }: { on: boolean; set: (v: boolean) => void; label: string; hint?: string }) => (
+export const Toggle = ({ on, set, label, hint }: { on: boolean; set: (v: boolean) => void; label: string; hint?: string }) => (
   <label className="toggle"><span>{label}{hint && <small>{hint}</small>}</span><input type="checkbox" role="switch" checked={on} onChange={e => set(e.target.checked)} /></label>
 )
 
-export function SettingsPage({ user, p }: { user: User; p: Portfolio }) {
+export function SettingsPage({ user, p, list }: { user: User; p: Portfolio; list: Portfolio[] }) {
   const toast = useToast()
   const s = useSettings()
   const [nick, setNick] = useState(user.displayName ?? '')
@@ -215,6 +216,7 @@ export function SettingsPage({ user, p }: { user: User; p: Portfolio }) {
             else toast({ title: 'Nothing to install here', body: 'It’s either installed already, or this browser installs from its own menu.', mood: 'hmm' })
           }}>Install</button></div>
       </section>
+      {user.uid !== TESTER && <Agents list={list} />}
       <section className="card">
         <h2>Account</h2>
         <form className="inline-form" onSubmit={e => { e.preventDefault(); updateProfile(user, { displayName: nick.trim() }).then(() => toast({ title: 'Nickname saved', body: nick.trim() })) }}>
