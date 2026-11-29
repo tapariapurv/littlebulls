@@ -1,7 +1,6 @@
 import { cert, getApps, initializeApp } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
+import { createHash, createVerify, randomBytes } from "node:crypto";
 import { getFirestore } from "firebase-admin/firestore";
-import { createHash, randomBytes } from "node:crypto";
 // src/engine.ts
 const MARGIN = .5;
 const MAX_TRADES = 3e3;
@@ -1266,7 +1265,8 @@ async function handle(req, env) {
 }
 // server/vercel.ts
 let db;
-const app = () => getApps()[0] ?? initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT ?? "{}")) });
+const sa = () => JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT ?? "{}");
+const app = () => getApps()[0] ?? initializeApp({ credential: cert(sa()) });
 const fs = () => {
 	if (!db) {
 		db = getFirestore(app());
@@ -1293,7 +1293,21 @@ const store = {
 		return next;
 	})
 };
-const verifyUser = async (token) => ({ uid: (await getAuth(app()).verifyIdToken(token)).uid });
+let certs;
+const b64 = (s) => Buffer.from(s, "base64url");
+async function verifyUser(token) {
+	const [h, p, sig] = token.split("."), head = JSON.parse(b64(h).toString()), body = JSON.parse(b64(p).toString());
+	if (!certs || certs.at < Date.now()) {
+		const r = await fetch("https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com");
+		certs = {
+			at: Date.now() + 36e5,
+			keys: await r.json()
+		};
+	}
+	const pid = sa().project_id, now = Date.now() / 1e3, key = certs.keys[head.kid];
+	if (!(head.alg === "RS256" && key && createVerify("RSA-SHA256").update(h + "." + p).verify(key, b64(sig)) && body.aud === pid && body.iss === "https://securetoken.google.com/" + pid && body.exp > now && body.iat <= now + 60 && body.sub)) throw new Error("bad token");
+	return { uid: body.sub };
+}
 function serve(req) {
 	const u = new URL(req.url), origin = process.env.PUBLIC_ORIGIN ?? `${req.headers.get("x-forwarded-proto") ?? "https"}://${req.headers.get("x-forwarded-host") ?? u.host}`;
 	return handle(req, {
