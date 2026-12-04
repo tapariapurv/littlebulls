@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useState, type FormEvent } from 'react'
 import { sendPasswordResetEmail, updateProfile, type User } from 'firebase/auth'
-import { Agents } from './Agents'
+// Pro tools load only when someone turns them on.
+const Agents = lazy(() => import('./Agents').then(m => ({ default: m.Agents })))
 import { TESTER, askToNotify, auth, deletePortfolio, logOut, mutate, nameOf, preload, remember, removePlayer, setSetting, useQuotes, useSearch, useSettings } from './data'
 import { FEE, analytics, balanceHistory, resetPortfolio, uid as newId, type Portfolio } from './engine'
 import { exchange, short, units } from './markets'
@@ -210,13 +211,14 @@ export function SettingsPage({ user, p, list }: { user: User; p: Portfolio; list
         <h2>App</h2>
         <Toggle on={s.calm} set={v => setSetting({ calm: v })} label="Fewer animations" />
         <Toggle on={s.badges} set={v => setSetting({ badges: v })} label="Badges and achievements" hint="Off hides the Badges tab and its pop-ups. Badges you earn are still kept." />
+        {user.uid !== TESTER && <Toggle on={s.pro} set={v => setSetting({ pro: v })} label="Pro tools" hint="Let AI apps like Claude trade for you, and use the API." />}
         <div className="toggle"><span>Install LittleBulls<small>On iPhone or iPad: open it in Safari, tap Share, then Add to Home Screen.</small></span>
           <button className="ghost tiny" onClick={() => {
             if (installer) installer.prompt()
             else toast({ title: 'Nothing to install here', body: 'It’s either installed already, or this browser installs from its own menu.', mood: 'hmm' })
           }}>Install</button></div>
       </section>
-      {user.uid !== TESTER && <Agents list={list} />}
+      {s.pro && user.uid !== TESTER && <Suspense fallback={null}><Agents list={list} /></Suspense>}
       <section className="card">
         <h2>Account</h2>
         <form className="inline-form" onSubmit={e => { e.preventDefault(); updateProfile(user, { displayName: nick.trim() }).then(() => toast({ title: 'Nickname saved', body: nick.trim() })) }}>

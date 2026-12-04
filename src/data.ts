@@ -281,7 +281,7 @@ export const screen = (list: string, ex: string, n = 8) => cached<Row[]>(`discov
 export const funds = (ex: string) => cached<{ etfs: Row[]; bonds: Row[] }>('funds?ex=' + ex, 300000)
   .then(r => { [...r.etfs, ...r.bonds].forEach(x => remember(x.symbol, x.name)); return r })
 
-const DEFAULTS = { chartButtons: true, askFirst: true, chartLines: true, sound: true, notify: false, calm: false, shares: 1, list: 'main', badges: true }
+const DEFAULTS = { chartButtons: true, askFirst: true, chartLines: true, sound: true, notify: false, calm: false, shares: 1, list: 'main', badges: true, pro: false }
 export type Settings = typeof DEFAULTS
 let settings: Settings = read('settings', DEFAULTS)
 const listeners = new Set<() => void>()

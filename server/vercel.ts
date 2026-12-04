@@ -1,27 +1,30 @@
 // The Vercel function: core.ts with Firestore behind it. Built into api/agent.js by `npm run build:api`.
-import { cert, getApps, initializeApp } from 'firebase-admin/app'
 import { createVerify } from 'node:crypto'
-import { getFirestore, type Firestore } from 'firebase-admin/firestore'
+import type { Firestore } from 'firebase-admin/firestore'
 import { handle, httpMarket, type Doc, type Store } from './core.ts'
 
-let db: Firestore | undefined
 const sa = () => JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT ?? '{}')
-const app = () => getApps()[0] ?? initializeApp({ credential: cert(sa()) })
-const fs = () => { if (!db) { db = getFirestore(app()); db.settings({ ignoreUndefinedProperties: true }) } return db } // like the app's own client
-
+// Firebase loads only for account calls, so market calls and docs start fast and use less CPU.
+let db: Promise<Firestore> | undefined
+const fs = () => db ??= (async () => {
+  const [{ cert, getApps, initializeApp }, { getFirestore }] = await Promise.all([import('firebase-admin/app'), import('firebase-admin/firestore')])
+  const d = getFirestore(getApps()[0] ?? initializeApp({ credential: cert(sa()) }))
+  d.settings({ ignoreUndefinedProperties: true }) // like the app's own client
+  return d
+})()
 const store: Store = {
-  get: async path => (await fs().doc(path).get()).data() ?? null,
-  set: async (path, d) => { await fs().doc(path).set(d) },
-  del: async path => { await fs().doc(path).delete() },
+  get: async path => (await (await fs()).doc(path).get()).data() ?? null,
+  set: async (path, d) => { await (await fs()).doc(path).set(d) },
+  del: async path => { await (await fs()).doc(path).delete() },
   list: async (coll, where) => {
-    const c = fs().collection(coll), s = await (where ? c.where(where[0], '==', where[1]) : c).get()
+    const c = (await fs()).collection(coll), s = await (where ? c.where(where[0], '==', where[1]) : c).get()
     return s.docs.map(d => [d.id, d.data()] as [string, Doc])
   },
-  update: (path, fn) => fs().runTransaction(async t => {
-    const ref = fs().doc(path), s = await t.get(ref), next = fn(s.exists ? s.data()! : null)
+  update: async (path, fn) => { const f = await fs(); return f.runTransaction(async t => {
+    const ref = f.doc(path), s = await t.get(ref), next = fn(s.exists ? s.data()! : null)
     if (next) t.set(ref, next); else if (s.exists) t.delete(ref)
     return next
-  }),
+  }) },
 }
 // Checks a Firebase ID token by hand: firebase-admin/auth pulls in a library Vercel's runtime can't load.
 let certs: { at: number; keys: Record<string, string> } | undefined

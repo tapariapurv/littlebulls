@@ -1,6 +1,4 @@
-import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { createHash, createVerify, randomBytes } from "node:crypto";
-import { getFirestore } from "firebase-admin/firestore";
 // src/engine.ts
 const MARGIN = .5;
 const MAX_TRADES = 3e3;
@@ -1203,6 +1201,7 @@ const CORS = {
 	"Access-Control-Allow-Headers": "Authorization, Content-Type, Mcp-Protocol-Version, Mcp-Session-Id",
 	"Access-Control-Expose-Headers": "WWW-Authenticate"
 };
+const DAY = { "Cache-Control": "s-maxage=86400, stale-while-revalidate=604800" };
 const json = (data, status = 200, headers = {}) => new Response(JSON.stringify(data), {
 	status,
 	headers: {
@@ -1241,11 +1240,11 @@ async function handle(req, env) {
 		headers: CORS
 	});
 	try {
-		if (path.startsWith("/.well-known/oauth-protected-resource")) return json(meta(env.origin).resource);
-		if (path.startsWith("/.well-known/oauth-authorization-server") || path.startsWith("/.well-known/openid-configuration")) return json(meta(env.origin).server);
+		if (path.startsWith("/.well-known/oauth-protected-resource")) return json(meta(env.origin).resource, 200, DAY);
+		if (path.startsWith("/.well-known/oauth-authorization-server") || path.startsWith("/.well-known/openid-configuration")) return json(meta(env.origin).server, 200, DAY);
 		if (path === "/api/mcp" || path === "/api/mcp/public") return await mcp(req, env, path.endsWith("public"));
 		if (path.startsWith("/api/oauth/")) return await oauth(req, env, path.slice(11), url);
-		if (path === "/api/v1" || path === "/api/v1/openapi.json") return json(openapi(env.origin));
+		if (path === "/api/v1" || path === "/api/v1/openapi.json") return json(openapi(env.origin), 200, DAY);
 		if (path === "/api/v1/keys" || path.startsWith("/api/v1/keys/")) return await keys(req, env, path.slice(13));
 		if (path.startsWith("/api/v1/")) {
 			const m = match(req.method, path.slice(7)) ?? fail(404, "No such call. /api/v1/openapi.json lists them all.");
@@ -1254,7 +1253,7 @@ async function handle(req, env) {
 				...req.method === "POST" ? await body(req) : {},
 				...m.params
 			};
-			return json(await run(m.op, args, m.op.scope ? await agent(req, env) : { env }), req.method === "POST" ? 201 : 200);
+			return json(await run(m.op, args, m.op.scope ? await agent(req, env) : { env }), req.method === "POST" ? 201 : 200, m.op.scope ? { "Cache-Control": "no-store" } : { "Cache-Control": "s-maxage=5, stale-while-revalidate=30" });
 		}
 		return fail(404, "Not found");
 	} catch (e) {
@@ -1264,34 +1263,35 @@ async function handle(req, env) {
 	}
 }
 // server/vercel.ts
-let db;
 const sa = () => JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT ?? "{}");
-const app = () => getApps()[0] ?? initializeApp({ credential: cert(sa()) });
-const fs = () => {
-	if (!db) {
-		db = getFirestore(app());
-		db.settings({ ignoreUndefinedProperties: true });
-	}
-	return db;
-};
+let db;
+const fs = () => db ??= (async () => {
+	const [{ cert, getApps, initializeApp }, { getFirestore }] = await Promise.all([import("firebase-admin/app"), import("firebase-admin/firestore")]);
+	const d = getFirestore(getApps()[0] ?? initializeApp({ credential: cert(sa()) }));
+	d.settings({ ignoreUndefinedProperties: true });
+	return d;
+})();
 const store = {
-	get: async (path) => (await fs().doc(path).get()).data() ?? null,
+	get: async (path) => (await (await fs()).doc(path).get()).data() ?? null,
 	set: async (path, d) => {
-		await fs().doc(path).set(d);
+		await (await fs()).doc(path).set(d);
 	},
 	del: async (path) => {
-		await fs().doc(path).delete();
+		await (await fs()).doc(path).delete();
 	},
 	list: async (coll, where) => {
-		const c = fs().collection(coll);
+		const c = (await fs()).collection(coll);
 		return (await (where ? c.where(where[0], "==", where[1]) : c).get()).docs.map((d) => [d.id, d.data()]);
 	},
-	update: (path, fn) => fs().runTransaction(async (t) => {
-		const ref = fs().doc(path), s = await t.get(ref), next = fn(s.exists ? s.data() : null);
-		if (next) t.set(ref, next);
-		else if (s.exists) t.delete(ref);
-		return next;
-	})
+	update: async (path, fn) => {
+		const f = await fs();
+		return f.runTransaction(async (t) => {
+			const ref = f.doc(path), s = await t.get(ref), next = fn(s.exists ? s.data() : null);
+			if (next) t.set(ref, next);
+			else if (s.exists) t.delete(ref);
+			return next;
+		});
+	}
 };
 let certs;
 const b64 = (s) => Buffer.from(s, "base64url");

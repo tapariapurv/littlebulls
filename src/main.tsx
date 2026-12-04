@@ -13,7 +13,7 @@ import { Games, StartFields } from './Games'
 import { Markets } from './Browse'
 import { Landing, Tour } from './Intro'
 import { Analytics, History, Icon, SettingsPage, Watchlist } from './More'
-import { Connect } from './Agents'
+const Connect = lazy(() => import('./Agents').then(m => ({ default: m.Connect })))
 import { Bully, Empty, Modal, Num, Tabs, Term, Tick, Toaster, money, setCurrency, signedMoney, spring, tone, useToast } from './ui'
 import './styles.css'
 
@@ -387,7 +387,7 @@ function App() {
   useEffect(() => { document.getElementById('about')!.hidden = true }, []) // index.html's text is for search engines; the landing page says it all
   if (user === undefined) return <div className="boot full"><Bully size={72} /></div>
   if (tester) return <Shell key={TESTER} user={{ uid: TESTER, displayName: 'Tester', email: null, providerData: [] } as unknown as User} />
-  if (hash.startsWith('#/connect')) return user ? <Connect user={user} /> : <Login start="in" />
+  if (hash.startsWith('#/connect')) return user ? <Suspense fallback={null}><Connect user={user} /></Suspense> : <Login start="in" />
   if (user) return <Shell key={user.uid} user={user} />
   return hash === '#/login' || hash === '#/signin' ? <Login key={hash} start={hash === '#/login' ? 'up' : 'in'} /> : <Landing />
 }

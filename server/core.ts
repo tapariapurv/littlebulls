@@ -446,6 +446,7 @@ function openapi(origin: string) {
 
 // ---------- the router ----------
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Authorization, Content-Type, Mcp-Protocol-Version, Mcp-Session-Id', 'Access-Control-Expose-Headers': 'WWW-Authenticate' }
+const DAY = { 'Cache-Control': 's-maxage=86400, stale-while-revalidate=604800' }
 const json = (data: unknown, status = 200, headers: Record<string, string> = {}) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', ...CORS, ...headers } })
 async function body(req: Request): Promise<any> {
   const text = await req.text()
@@ -468,16 +469,17 @@ export async function handle(req: Request, env: Env): Promise<Response> {
   const url = new URL(req.url), path = url.pathname.replace(/\/+$/, '') || '/'
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS })
   try {
-    if (path.startsWith('/.well-known/oauth-protected-resource')) return json(meta(env.origin).resource)
-    if (path.startsWith('/.well-known/oauth-authorization-server') || path.startsWith('/.well-known/openid-configuration')) return json(meta(env.origin).server)
+    if (path.startsWith('/.well-known/oauth-protected-resource')) return json(meta(env.origin).resource, 200, DAY)
+    if (path.startsWith('/.well-known/oauth-authorization-server') || path.startsWith('/.well-known/openid-configuration')) return json(meta(env.origin).server, 200, DAY)
     if (path === '/api/mcp' || path === '/api/mcp/public') return await mcp(req, env, path.endsWith('public'))
     if (path.startsWith('/api/oauth/')) return await oauth(req, env, path.slice(11), url)
-    if (path === '/api/v1' || path === '/api/v1/openapi.json') return json(openapi(env.origin))
+    if (path === '/api/v1' || path === '/api/v1/openapi.json') return json(openapi(env.origin), 200, DAY)
     if (path === '/api/v1/keys' || path.startsWith('/api/v1/keys/')) return await keys(req, env, path.slice(13))
     if (path.startsWith('/api/v1/')) {
       const m = match(req.method, path.slice(7)) ?? fail(404, 'No such call. /api/v1/openapi.json lists them all.')
       const args = { ...Object.fromEntries(url.searchParams), ...(req.method === 'POST' ? await body(req) : {}), ...m.params }
-      return json(await run(m.op, args, m.op.scope ? await agent(req, env) : { env }), req.method === 'POST' ? 201 : 200)
+      // Public market reads are the same for everyone, so the CDN answers repeats without running this function.
+      return json(await run(m.op, args, m.op.scope ? await agent(req, env) : { env }), req.method === 'POST' ? 201 : 200, m.op.scope ? { 'Cache-Control': 'no-store' } : { 'Cache-Control': 's-maxage=5, stale-while-revalidate=30' })
     }
     return fail(404, 'Not found')
   } catch (e) {
