@@ -1,6 +1,6 @@
 import { StrictMode, Suspense, lazy, useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
-import { AnimatePresence, LayoutGroup, MotionConfig, motion } from 'motion/react'
+import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import {
   GoogleAuthProvider, createUserWithEmailAndPassword, onAuthStateChanged, sendPasswordResetEmail,
   signInWithEmailAndPassword, signInWithPopup, updateProfile, type User,
@@ -180,7 +180,7 @@ function Home({ uid, p }: { uid: string; p: Portfolio }) {
           <div className="scroll"><table><thead><tr><th>Holding</th><th className="r">Amount</th><th className="r">My price</th><th className="r">Now</th><th className="r"><Term k="unrealized" end>Win or loss</Term></th><th /></tr></thead><tbody>
             <AnimatePresence initial={false}>{held.map(([sym, pos]) => {
               const px = prices[sym]; const pl = px ? (px - pos.avg) * pos.qty : null
-              return <motion.tr key={sym} layout initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={spring}>
+              return <motion.tr key={sym} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={spring}>
                 <td><a href={'#/stock/' + sym}><b>{nameOf(sym)}</b></a><small>{pos.qty < 0 ? 'Sold first, buy back later' : short(sym)}</small></td>
                 <td className="r num">{units(Math.abs(pos.qty))}</td><td className="r num">{money(pos.avg)}</td>
                 <td className="r">{px ? <Tick value={px} /> : '—'}</td>
@@ -341,14 +341,12 @@ function Shell({ user }: { user: User }) {
             <option value="+">+ New portfolio</option>
           </select>
         </label>
-        <LayoutGroup>
           <div className="nav-links">{nav.map(([id, label]) => {
             const on = route === id || (id === 'stocks' && route === 'stock')
             return <a key={id} href={id === 'home' ? '#/' : '#/' + id} className={'nav' + (on ? ' on' : '')} aria-current={on ? 'page' : undefined}>
-              {on && <motion.i layoutId="nav" transition={spring} />}<Icon name={id} /><span>{label}</span>
+              {on && <i />}<Icon name={id} /><span>{label}</span>
             </a>
           })}</div>
-        </LayoutGroup>
         <div className="me"><span>{user.displayName || 'Trader'}</span><a className="link" href="#/tour">Take the tour</a></div>
       </nav>
       <main className="canvas">

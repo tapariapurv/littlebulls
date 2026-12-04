@@ -94,7 +94,7 @@ input:focus { border-color: var(--accent); outline: none }
 .jar { display: flex; gap: 3px; height: 18px; margin: 16px 0 18px; border-radius: 99px; overflow: hidden; background: var(--rule) }
 .jar i, .legend dt i { background: var(--accent) } .jar i { flex: 1 1 0; min-width: 4px }
 .jar .dep, .legend dt .dep { background: var(--amber) } .jar .hold, .legend dt .hold { background: var(--teal) }
-.legend { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 32px; margin: 0 }
+.legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 32px; margin: 0 }
 .legend dt { display: flex; align-items: baseline; gap: 8px; font-size: 14px; color: var(--muted) }
 .legend dt i { width: 10px; height: 10px; border-radius: 50%; flex: none; align-self: center }
 .legend dd { font-size: 18px } .small-note { margin-top: 16px; font-size: 14px }
@@ -133,7 +133,7 @@ td a:hover b { color: var(--accent) } td b { font-weight: 600; transition: color
 
 @media (max-width: 1080px) {
   .stock { grid-template-columns: minmax(0, 1fr) } .stock-main { position: static } .strip { grid-template-columns: repeat(3, 1fr) }
-  .legend { grid-template-columns: repeat(2, 1fr) }
+  .legend { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 }
 @media (max-width: 760px) {
   :root { --pad: 16px; --gap: 14px }
@@ -279,3 +279,8 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
   .nav { flex: 0 0 58px }
   .chart-bar .tabs button { padding: 6px 8px 8px } .chart-bar .tabs i { left: 6px; right: 6px }
 }
+/* Big numbers and long names wrap instead of spilling out of their box */
+.legend dd, .rows dd, .stats b, .answer, .num { overflow-wrap: anywhere; min-width: 0 }
+.pop { max-width: calc(100vw - 32px) }
+select { max-width: 100% } .toggle select { min-width: 0; flex-shrink: 1 }
+table:not(.board, .compare) td:first-child { white-space: normal; min-width: 130px }

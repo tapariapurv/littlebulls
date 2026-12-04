@@ -113,7 +113,7 @@ export function Tabs<T extends string>({ id, value, onChange, options }: { id: s
       {options.map(([v, label]) => (
         <button key={v} role="tab" aria-selected={v === value} className={v === value ? 'on' : ''} onClick={() => onChange(v)}>
           {label}
-          {v === value && <motion.i layoutId={id} transition={spring} />}
+          {v === value && <i />}
         </button>
       ))}
     </div>
