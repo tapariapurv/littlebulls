@@ -4,7 +4,9 @@ import { AnimatePresence, motion } from 'motion/react'
 import { askToNotify, blip, candles, getSettings, mutate, nameOf, older, setSetting, stockInfo, useQuotes, useSettings, zoneOf, type Info } from './data'
 import { MARGIN, addAlert, addOrder, addPlan, stopPlan, canAfford, costOf, ended, extra, marketOrder, marketable, summary, type Candle, type Portfolio, type Side } from './engine'
 import { KIND, SPEC_WORDS, amount, coin, exchange, fractional, isIndex, kindOf, matches, short, units } from './markets'
-import { Bully, Modal, Num, Tabs, Term, Tick, decimal, money, signedMoney, spring, tone, useToast } from './ui'
+import { Bully, Modal, Num, Tabs, Term, Tick, decimal, FA, money, signedMoney, spring, tone, useToast } from './ui'
+import { faStar } from '@fortawesome/free-solid-svg-icons'
+import { faStar as faStarLine } from '@fortawesome/free-regular-svg-icons'
 
 type Range = '1D' | '5D' | '1M' | '6M' | '1Y' | '5Y'
 // Seconds each candle covers, so a page left open starts new candles rather than stretching the last one.
@@ -364,7 +366,7 @@ export function Stock({ uid, p, symbol }: { uid: string; p: Portfolio; symbol: s
         <header className="title">
           <div><h1>{name}</h1><p className="muted">{short(symbol)} · <Term k={KIND[kindOf(symbol, quote?.kind)]?.[1] ?? 'stock'}>{KIND[kindOf(symbol, quote?.kind)]?.[0] ?? 'Stock'}</Term> · <span className={open ? 'open' : ''}>{always ? 'Open all day, every day' : open ? 'Market open' : 'Market closed'}</span></p></div>
           <span className="title-actions">
-            <button className={'ghost tiny' + (watching ? ' on' : '')} aria-pressed={watching} onClick={toggleWatch}>{watching ? '★ Watching' : '☆ Watch'}</button>
+            <button className={'ghost tiny' + (watching ? ' on' : '')} aria-pressed={watching} onClick={toggleWatch}><FA i={watching ? faStar : faStarLine} /> {watching ? 'Watching' : 'Watch'}</button>
             {fits && <button className="ghost tiny" onClick={() => setRepeat(true)}>Repeat{p.plans?.some(x => x.sym === symbol) ? ` (${p.plans.filter(x => x.sym === symbol).length})` : ''}</button>}
             <button className="ghost tiny" onClick={() => setAlerts(true)}>Alert{p.alerts.some(a => a.sym === symbol) ? ` (${p.alerts.filter(a => a.sym === symbol).length})` : ''}</button>
           </span>

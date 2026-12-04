@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { motion } from 'motion/react'
 import { BADGES, GROUPS, pdf, type Badge } from './badges'
-import { Modal, useToast } from './ui'
+import { FA, Modal, drawIcon, useToast } from './ui'
 
 const SITE = 'https://littlebulls.vercel.app/'
 const day = (at: number) => new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
@@ -29,7 +29,7 @@ async function badgeImage(x: Badge, at: number) {
   const { c, g } = await canvas(1080, 1080)
   g.fillStyle = '#fff'; g.beginPath(); g.roundRect(80, 80, 920, 920, 60); g.fill()
   g.fillStyle = '#dcf1ff'; g.beginPath(); g.arc(540, 380, 190, 0, 7); g.fill()
-  g.font = '200px serif'; g.fillText(x.icon, 540, 395)
+  drawIcon(g, x.icon, 540, 380, 170, '#1d5fd6')
   g.fillStyle = '#1b1d1f'; g.font = '600 80px Fredoka, sans-serif'; g.fillText(x.name, 540, 660)
   g.fillStyle = '#5c6064'; g.font = '600 40px Manrope, sans-serif'; wrap(g, x.how, 540, 750, 760, 52)
   g.fillStyle = '#0a3a80'; g.font = '600 34px Manrope, sans-serif'; g.fillText(`Earned ${day(at)} on LittleBulls`, 540, 910)
@@ -50,7 +50,7 @@ async function certificate(name: string, earned: Record<string, number>) {
   got.forEach((x, i) => {
     const cx = left + (i % cols) * cw, cy = top + Math.floor(i / cols) * rh
     g.fillStyle = '#dcf1ff'; g.beginPath(); g.arc(cx, cy, 62, 0, 7); g.fill()
-    g.font = '64px serif'; g.fillText(x.icon, cx, cy + 4)
+    drawIcon(g, x.icon, cx, cy, 56, '#1d5fd6')
     g.fillStyle = '#1b1d1f'; g.font = '600 24px Manrope, sans-serif'; wrap(g, x.name, cx, cy + 100, cw - 14, 30)
   })
   if (!got.length) g.fillText('The first badge is one trade away.', 877, 650)
@@ -117,7 +117,7 @@ export function Achievements({ name, earned, progress }: { name: string; earned:
           <div className="badge-grid">{BADGES.filter(x => x.group === g).map(x => {
             const at = earned[x.id], pct = progress[x.id]
             return <button key={x.id} className={'badge' + (at ? ' got' : '')} onClick={() => setOpen(x)}>
-              <span className="medal" aria-hidden="true">{x.icon}</span>
+              <span className="medal" aria-hidden="true"><FA i={x.icon} /></span>
               <b>{x.name}</b>
               {at ? <small>{day(at)}</small> : <span className="bar mini" aria-label={`${Math.round(pct * 100)}% done`}><i style={{ width: `${pct * 100}%` }} /></span>}
             </button>
@@ -125,7 +125,7 @@ export function Achievements({ name, earned, progress }: { name: string; earned:
         </section>
       ))}
       {open && <Modal label={open.name} onClose={() => setOpen(null)}>
-        <motion.span className={'medal big' + (earned[open.id] ? ' got' : '')} aria-hidden="true" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', duration: 0.35, bounce: 0.3 }}>{open.icon}</motion.span>
+        <motion.span className={'medal big' + (earned[open.id] ? ' got' : '')} aria-hidden="true" initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', duration: 0.35, bounce: 0.3 }}><FA i={open.icon} /></motion.span>
         <h2>{open.name}</h2>
         <p className="muted">{open.how}</p>
         {earned[open.id] ? <>

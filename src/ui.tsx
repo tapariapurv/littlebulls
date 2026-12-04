@@ -1,4 +1,6 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import type { IconDefinition } from '@fortawesome/fontawesome-common-types'
+import { faRobot } from '@fortawesome/free-solid-svg-icons'
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'motion/react'
 
 let format = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' })
@@ -175,3 +177,17 @@ export function Toaster({ children }: { children: ReactNode }) {
     </Ctx.Provider>
   )
 }
+
+/** A Font Awesome icon, drawn inline so it takes the text colour. */
+export const FA = ({ i, className = '' }: { i: IconDefinition; className?: string }) => (
+  <svg className={'fa ' + className} viewBox={`0 0 ${i.icon[0]} ${i.icon[1]}`} aria-hidden="true"><path fill="currentColor" d={String(i.icon[4])} /></svg>
+)
+
+/** Draws a Font Awesome icon on a canvas, centred on (x, y) and `size` tall. */
+export function drawIcon(g: CanvasRenderingContext2D, i: IconDefinition, x: number, y: number, size: number, color: string) {
+  const [w, h] = i.icon, k = size / h
+  g.save(); g.translate(x - (w * k) / 2, y - size / 2); g.scale(k, k); g.fillStyle = color; g.fill(new Path2D(String(i.icon[4]))); g.restore()
+}
+
+/** History lines from AI apps start with a robot marker; show it as an icon. */
+export const LogText = ({ text }: { text: string }) => text.startsWith('🤖 ') ? <><FA i={faRobot} /> {text.slice(3)}</> : <>{text}</>

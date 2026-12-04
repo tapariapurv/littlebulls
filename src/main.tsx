@@ -313,7 +313,7 @@ function Shell({ user }: { user: User }) {
     setEarned(all); try { localStorage.setItem(badgeKey, JSON.stringify(all)) } catch { /* private window */ }
     if (!set.badges || !fresh.length) return
     if (first && fresh.length > 1) toast({ title: `You have ${fresh.length} badges`, body: 'See them all in the Badges tab.', mood: 'wow' })
-    else for (const x of fresh) toast({ title: `New badge: ${x.icon} ${x.name}`, body: x.how, mood: 'wow' })
+    else for (const x of fresh) toast({ title: `New badge: ${x.name}`, body: x.how, mood: 'wow' })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [JSON.stringify(known)])
   // A game's leaderboard works out everyone's worth from what they hold, so holdings go to the game whenever they change.

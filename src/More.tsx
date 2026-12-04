@@ -5,7 +5,7 @@ const Agents = lazy(() => import('./Agents').then(m => ({ default: m.Agents })))
 import { TESTER, askToNotify, auth, deletePortfolio, logOut, mutate, nameOf, preload, remember, removePlayer, setSetting, useQuotes, useSearch, useSettings } from './data'
 import { FEE, analytics, balanceHistory, resetPortfolio, uid as newId, type Portfolio } from './engine'
 import { exchange, short, units } from './markets'
-import { Empty, Tabs, Term, Tick, money, signedMoney, tone, useToast } from './ui'
+import { Empty, Tabs, Term, Tick, money, signedMoney, tone, useToast, LogText } from './ui'
 
 const ICONS: Record<string, string> = {
   home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
@@ -142,7 +142,7 @@ export function History({ p }: { p: Portfolio }) {
             {balances.slice(0, 200).map((b, i) => <tr key={i}><td>{nameOf(b.sym)}{b.div ? <small>Dividend</small> : b.fee ? <small>Includes a {money(b.fee)} cost</small> : null}</td><td className={'r num ' + tone(b.change)}>{signedMoney(b.change)}</td><td className="r num">{money(b.balance)}</td><td className="r muted">{time(b.at)}</td></tr>)}
           </tbody></table></div>
         ) : <Empty text={`You started with ${money(p.start)}. It changes when you finish a trade.`} />)}
-        {tab === 'log' && (p.log.length ? <ul className="plain">{p.log.map((l, i) => <li key={i}><span>{l.text}</span><small>{time(l.at)}</small></li>)}</ul>
+        {tab === 'log' && (p.log.length ? <ul className="plain">{p.log.map((l, i) => <li key={i}><span><LogText text={l.text} /></span><small>{time(l.at)}</small></li>)}</ul>
           : <Empty text="Everything you do in this portfolio will be listed here." />)}
       </section>
     </div>

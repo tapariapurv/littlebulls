@@ -3,7 +3,8 @@ import type { User } from 'firebase/auth'
 import { createGame, deleteGame, getGame, newCode, removePlayer, savePlayer, savePortfolio, useHosted, usePlayers, useQuotes, type Game } from './data'
 import { FEE, ended, newPortfolio, type Portfolio } from './engine'
 import { EXCHANGES, exchange } from './markets'
-import { Empty, tone, useToast } from './ui'
+import { Empty, FA, tone, useToast } from './ui'
+import { faMedal } from '@fortawesome/free-solid-svg-icons'
 
 const LENGTHS: [number, string][] = [[7, 'One week'], [14, 'Two weeks'], [30, 'One month'], [90, 'Three months'], [0, 'No end date']]
 const day = (at: number) => new Date(at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
@@ -46,7 +47,7 @@ function Board({ code, ex, me, host }: { code: string; ex: string; me: string; h
   return (
     <div className="scroll"><table className="board"><thead><tr><th>#</th><th>Player</th><th className="r">Worth</th><th className="r">Since the start</th>{host && <th />}</tr></thead><tbody>
       {rows.map((x, i) => <tr key={x.uid} className={x.uid === me ? 'me-row' : ''}>
-        <td className="num">{i < 3 ? ['🥇', '🥈', '🥉'][i] : i + 1}</td>
+        <td className="num">{i < 3 ? <FA i={faMedal} className={'place-' + i} /> : i + 1}</td>
         <td><b>{x.name}</b>{x.uid === me && <small>You</small>}</td>
         <td className="r num">{fmt.format(x.worth)}</td>
         <td className={'r num ' + tone(x.pct)}>{x.pct >= 0 ? '+' : ''}{x.pct.toFixed(2)}%</td>

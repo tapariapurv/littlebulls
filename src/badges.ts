@@ -1,3 +1,5 @@
+import type { IconDefinition } from '@fortawesome/fontawesome-common-types'
+import { faClock, faPiggyBank, faCompass, faShoePrints, faEye, faBell, faBolt, faChartLine, faMedal, faTrophy, faFlagCheckered, faFire, faRocket, faParachuteBox, faBasketShopping, faPalette, faSpa, faHourglassHalf, faSeedling, faMoneyBillWave, faGift, faJar, faCloudSun, faSun, faStar, faGem, faHandshake, faDice, faFolderOpen } from '@fortawesome/free-solid-svg-icons'
 // Badges are worked out from what's already saved in the portfolios, so nothing new is stored in the database.
 // Once earned, a badge keeps its date even if the thing behind it goes away (selling the shares, starting again).
 import type { Portfolio } from './engine.ts'
@@ -26,39 +28,39 @@ export function facts(list: Portfolio[], toured: boolean, now = Date.now()): Fac
   }
 }
 
-export type Badge = { id: string; group: string; icon: string; name: string; how: string; fact: keyof Facts; goal: number }
-const b = (group: string, id: string, icon: string, name: string, how: string, fact: keyof Facts, goal = 1): Badge => ({ id, group, icon, name, how, fact, goal })
+export type Badge = { id: string; group: string; icon: IconDefinition; name: string; how: string; fact: keyof Facts; goal: number }
+const b = (group: string, id: string, icon: IconDefinition, name: string, how: string, fact: keyof Facts, goal = 1): Badge => ({ id, group, icon, name, how, fact, goal })
 export const GROUPS = ['Getting started', 'Trading milestones', 'Smart moves', 'Money milestones', 'Playing together']
 export const BADGES: Badge[] = [
-  b(GROUPS[0], 'piggy', '🐷', 'Piggy bank', 'Make your first portfolio.', 'portfolios'),
-  b(GROUPS[0], 'explorer', '🧭', 'Explorer', 'Finish the tour of LittleBulls.', 'toured'),
-  b(GROUPS[0], 'first-trade', '👣', 'First step', 'Make your first trade.', 'trades'),
-  b(GROUPS[0], 'window', '👀', 'Window shopper', 'Add 5 things to your watchlists.', 'watched', 5),
-  b(GROUPS[0], 'lookout', '🔔', 'Lookout', 'Set a price alert.', 'alerts'),
-  b(GROUPS[1], 'trades-10', '🐝', 'Busy bee', 'Make 10 trades.', 'trades', 10),
-  b(GROUPS[1], 'trades-50', '📈', 'Market regular', 'Make 50 trades.', 'trades', 50),
-  b(GROUPS[1], 'trades-100', '🏅', 'Trading pro', 'Make 100 trades.', 'trades', 100),
-  b(GROUPS[1], 'trades-500', '🏆', 'Market legend', 'Make 500 trades.', 'trades', 500),
-  b(GROUPS[1], 'win-1', '🎉', 'First win', 'Finish a trade with a win.', 'wins'),
-  b(GROUPS[1], 'win-10', '🔥', 'On a roll', 'Finish 10 trades with a win.', 'wins', 10),
-  b(GROUPS[1], 'win-50', '🚀', 'Win machine', 'Finish 50 trades with a win.', 'wins', 50),
-  b(GROUPS[2], 'patient', '⏳', 'Patient trader', 'Have a waiting order happen.', 'waited'),
-  b(GROUPS[2], 'safety', '🪂', 'Safety net', 'Have a take-win or stop-loss happen.', 'exits'),
-  b(GROUPS[2], 'spread', '🧺', 'Spread it out', 'Own 5 different things at once.', 'owned', 5),
-  b(GROUPS[2], 'mix', '🎨', 'Mix master', 'Own a stock, a coin and an index at once.', 'kinds', 3),
-  b(GROUPS[2], 'hold-30', '🧘', 'Steady hands', 'Keep something you own for 30 days.', 'held', 30),
-  b(GROUPS[2], 'hold-180', '🐢', 'Long hauler', 'Keep something you own for 180 days.', 'held', 180),
-  b(GROUPS[2], 'sip', '🌱', 'Little by little', 'Start a SIP that buys for you every week or month.', 'sip'),
-  b(GROUPS[2], 'swp', '💸', 'Pocket money', 'Start an SWP that takes money out every week or month.', 'swp'),
-  b(GROUPS[3], 'div-1', '💌', 'Thank-you money', 'Get your first dividend.', 'dividends'),
-  b(GROUPS[3], 'div-10', '🍯', 'Dividend collector', 'Get 10 dividends.', 'dividends', 10),
-  b(GROUPS[3], 'gain-5', '🌤️', 'Up 5%', 'Lock in wins worth 5% of a portfolio’s starting money.', 'gain', 5),
-  b(GROUPS[3], 'gain-10', '☀️', 'Up 10%', 'Lock in wins worth 10% of a portfolio’s starting money.', 'gain', 10),
-  b(GROUPS[3], 'gain-25', '🌟', 'Up 25%', 'Lock in wins worth 25% of a portfolio’s starting money.', 'gain', 25),
-  b(GROUPS[3], 'gain-50', '💎', 'Up 50%', 'Lock in wins worth 50% of a portfolio’s starting money.', 'gain', 50),
-  b(GROUPS[4], 'team', '🤝', 'Team player', 'Join or make a game.', 'games'),
-  b(GROUPS[4], 'game-night', '🎲', 'Game night', 'Play in 3 games.', 'games', 3),
-  b(GROUPS[4], 'big-plans', '🗂️', 'Big plans', 'Have 3 portfolios.', 'portfolios', 3),
+  b(GROUPS[0], 'piggy', faPiggyBank, 'Piggy bank', 'Make your first portfolio.', 'portfolios'),
+  b(GROUPS[0], 'explorer', faCompass, 'Explorer', 'Finish the tour of LittleBulls.', 'toured'),
+  b(GROUPS[0], 'first-trade', faShoePrints, 'First step', 'Make your first trade.', 'trades'),
+  b(GROUPS[0], 'window', faEye, 'Window shopper', 'Add 5 things to your watchlists.', 'watched', 5),
+  b(GROUPS[0], 'lookout', faBell, 'Lookout', 'Set a price alert.', 'alerts'),
+  b(GROUPS[1], 'trades-10', faBolt, 'Busy bee', 'Make 10 trades.', 'trades', 10),
+  b(GROUPS[1], 'trades-50', faChartLine, 'Market regular', 'Make 50 trades.', 'trades', 50),
+  b(GROUPS[1], 'trades-100', faMedal, 'Trading pro', 'Make 100 trades.', 'trades', 100),
+  b(GROUPS[1], 'trades-500', faTrophy, 'Market legend', 'Make 500 trades.', 'trades', 500),
+  b(GROUPS[1], 'win-1', faFlagCheckered, 'First win', 'Finish a trade with a win.', 'wins'),
+  b(GROUPS[1], 'win-10', faFire, 'On a roll', 'Finish 10 trades with a win.', 'wins', 10),
+  b(GROUPS[1], 'win-50', faRocket, 'Win machine', 'Finish 50 trades with a win.', 'wins', 50),
+  b(GROUPS[2], 'patient', faClock, 'Patient trader', 'Have a waiting order happen.', 'waited'),
+  b(GROUPS[2], 'safety', faParachuteBox, 'Safety net', 'Have a take-win or stop-loss happen.', 'exits'),
+  b(GROUPS[2], 'spread', faBasketShopping, 'Spread it out', 'Own 5 different things at once.', 'owned', 5),
+  b(GROUPS[2], 'mix', faPalette, 'Mix master', 'Own a stock, a coin and an index at once.', 'kinds', 3),
+  b(GROUPS[2], 'hold-30', faSpa, 'Steady hands', 'Keep something you own for 30 days.', 'held', 30),
+  b(GROUPS[2], 'hold-180', faHourglassHalf, 'Long hauler', 'Keep something you own for 180 days.', 'held', 180),
+  b(GROUPS[2], 'sip', faSeedling, 'Little by little', 'Start a SIP that buys for you every week or month.', 'sip'),
+  b(GROUPS[2], 'swp', faMoneyBillWave, 'Pocket money', 'Start an SWP that takes money out every week or month.', 'swp'),
+  b(GROUPS[3], 'div-1', faGift, 'Thank-you money', 'Get your first dividend.', 'dividends'),
+  b(GROUPS[3], 'div-10', faJar, 'Dividend collector', 'Get 10 dividends.', 'dividends', 10),
+  b(GROUPS[3], 'gain-5', faCloudSun, 'Up 5%', 'Lock in wins worth 5% of a portfolio’s starting money.', 'gain', 5),
+  b(GROUPS[3], 'gain-10', faSun, 'Up 10%', 'Lock in wins worth 10% of a portfolio’s starting money.', 'gain', 10),
+  b(GROUPS[3], 'gain-25', faStar, 'Up 25%', 'Lock in wins worth 25% of a portfolio’s starting money.', 'gain', 25),
+  b(GROUPS[3], 'gain-50', faGem, 'Up 50%', 'Lock in wins worth 50% of a portfolio’s starting money.', 'gain', 50),
+  b(GROUPS[4], 'team', faHandshake, 'Team player', 'Join or make a game.', 'games'),
+  b(GROUPS[4], 'game-night', faDice, 'Game night', 'Play in 3 games.', 'games', 3),
+  b(GROUPS[4], 'big-plans', faFolderOpen, 'Big plans', 'Have 3 portfolios.', 'portfolios', 3),
 ]
 
 /** How far along each badge is, from 0 to 1. */

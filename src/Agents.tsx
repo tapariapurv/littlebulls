@@ -4,7 +4,8 @@ import type { User } from 'firebase/auth'
 import { auth, usePortfolios } from './data'
 import type { Portfolio } from './engine'
 import { Toggle } from './More'
-import { Bully, useToast } from './ui'
+import { Bully, FA, LogText, useToast } from './ui'
+import { faKey, faLink } from '@fortawesome/free-solid-svg-icons'
 
 type Key = { id: string; name: string; scopes: string[]; portfolios: string[]; expires: number; created: number; lastUsed: number; client: 'key' | 'oauth'; activity: { at: number; text: string }[] }
 type Grant = { scopes: string[]; portfolios: string[]; days: number }
@@ -50,7 +51,7 @@ export function Agents({ list }: { list: Portfolio[] }) {
   return (
     <section className="card agents">
       <h2>AI agents</h2>
-      <p className="muted">Let AI apps see your portfolios and trade pretend money for you. You pick what each one may do. Everything they change shows in History with 🤖 and their name.</p>
+      <p className="muted">Let AI apps see your portfolios and trade pretend money for you. You pick what each one may do. Everything they change shows in History with their name.</p>
       <p className="muted">Apps that connect by themselves, like Claude: add <code>{mcp}</code> as a connector, then approve it here. Other apps: make a key, then send it as <code>Authorization: Bearer</code>. <a className="link" href="/api/v1/openapi.json" target="_blank" rel="noreferrer">API docs</a></p>
       {made && <div className="made" role="status">
         <p><b>Copy this key now.</b> You won’t see it again.</p>
@@ -70,13 +71,13 @@ export function Agents({ list }: { list: Portfolio[] }) {
       </form>
       {keys?.map(k => (
         <div key={k.id} className="agent">
-          <div className="toggle"><span>{k.client === 'oauth' ? '🔗 ' : '🔑 '}{k.name}
+          <div className="toggle"><span><FA i={k.client === 'oauth' ? faLink : faKey} /> {k.name}
             <small>Can see {names(k)}{k.scopes.includes('trade') ? ', trade' : ''}{k.scopes.includes('lists') ? ', change lists and alerts' : ''}.
               {' '}{k.expires ? (k.expires < Date.now() ? 'Expired ' : 'Works until ') + day(k.expires) : 'Never expires'}. {k.lastUsed ? 'Last used ' + when(k.lastUsed) : 'Not used yet'}.</small></span>
             <button className="ghost tiny danger" onClick={() => { if (confirm(`Turn off ${k.name}? Apps using it stop working right away.`)) call('/v1/keys/' + k.id, undefined, 'DELETE').then(load).catch(oops) }}>Turn off</button>
           </div>
           {k.activity.length > 0 && <details><summary>What it did</summary>
-            <ul>{k.activity.map((a, i) => <li key={i}><small>{when(a.at)}</small> {a.text}</li>)}</ul></details>}
+            <ul>{k.activity.map((a, i) => <li key={i}><small>{when(a.at)}</small> <LogText text={a.text} /></li>)}</ul></details>}
         </div>
       ))}
     </section>

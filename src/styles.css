@@ -258,9 +258,9 @@ input.code { text-transform: uppercase; font-size: 20px }
 .badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 12px }
 .badge { display: grid; justify-items: center; gap: 6px; padding: 16px 8px; border-radius: 16px; background: var(--raised); text-align: center; font-size: 14px; transition: transform 100ms var(--ease-out) }
 .badge:active { transform: scale(.97) } .badge small { font-size: 12px }
-.medal { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--surface); font-size: 34px; filter: grayscale(1); opacity: .45 }
+.medal { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--surface); font-size: 28px; opacity: .55 }
 .got .medal, .medal.got { filter: none; opacity: 1; background: var(--accent-soft); box-shadow: inset 0 0 0 3px var(--accent) }
-.medal.big { width: 104px; height: 104px; font-size: 56px; justify-self: center }
+.medal.big { width: 104px; height: 104px; font-size: 44px; justify-self: center }
 .share { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px } .share a.ghost { display: inline-flex; align-items: center }
 .agents form { display: flex; flex-direction: column; gap: 4px; margin: 8px 0 12px } .agents form > button { align-self: flex-start; margin-top: 4px }
 .agents code { font-family: ui-monospace, Menlo, monospace; font-size: 13px; overflow-wrap: anywhere }
@@ -284,3 +284,7 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 .pop { max-width: calc(100vw - 32px) }
 select { max-width: 100% } .toggle select { min-width: 0; flex-shrink: 1 }
 table:not(.board, .compare) td:first-child { white-space: normal; min-width: 130px }
+/* Font Awesome icons sit on the text line and take its colour */
+.fa { width: 1em; height: 1em; display: inline-block; vertical-align: -.125em; flex: none }
+.medal .fa { color: var(--muted) } .got .medal .fa, .medal.got .fa { color: var(--accent) }
+.place-0 { color: #d4a017 } .place-1 { color: #9aa3ad } .place-2 { color: #b8733a }
